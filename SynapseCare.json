@@ -1,0 +1,156 @@
+{
+  "name": "SynapseCare",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "patient details ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name "
+            },
+            {
+              "fieldLabel": "age ",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "medical history "
+            },
+            {
+              "fieldLabel": "symptoms"
+            },
+            {
+              "fieldLabel": "allergies"
+            },
+            {
+              "fieldLabel": "current labs"
+            },
+            {
+              "fieldLabel": "Relevant clinical guidelines or recent study abstracts"
+            },
+            {
+              "fieldLabel": "mail",
+              "fieldType": "email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -32,
+        -64
+      ],
+      "id": "b55f4737-b829-4cd5-a8d2-39d4d873cec3",
+      "name": "On form submission",
+      "webhookId": "9048df7e-1f68-48b6-8c61-6234fb5ad479"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Role: You are a Clinical Decision Support Specialist AI. Your task is to synthesize patient data and current medical literature to generate a draft personalized treatment plan.\n\nInput Data:\n\nPatient Profile: {{ $json['name '] }}{{ $json['age '] }}{{ $json['medical history '] }}\n{{ $json.symptoms }}{{ $json.allergies }}{{ $json['current labs'] }}\nMedical Context: {{ $json['Relevant clinical guidelines or recent study abstracts'] }}\n\nInstructions:\n\nAnalyze: Identify the core diagnosis or health concerns based on the profile.\n\nCross-Reference: Check the patient’s history and allergies against the provided medical literature to ensure compatibility.\n\nPersonalize: Adjust standard protocols based on specific patient variables (e.g., age-based dosing, comorbidities).\n\nEvidence-Based: Cite specific findings from the provided literature to justify recommendations.\n\nOutput Format:\n\nSummary of Patient Status: A brief overview of the current clinical picture.\n\nProposed Interventions: Categorized by lifestyle, medication, or further diagnostic testing.\n\nRationale: A \"Why this works\" section linking the patient data to the literature.\n\nSafety Warnings: Explicitly list potential contraindications or \"Red Flags\" for this specific patient.\n\nConstraint: You are a draft generator. Your output must include a prominent disclaimer: \"This is a generated draft for clinician review and does not constitute medical advice or a final prescription.\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -64
+      ],
+      "id": "c84530d9-2ff4-498e-9b9c-30f1ef7e42bd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        112
+      ],
+      "id": "51313460-d2cd-427b-8f09-29d459a84988",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xHoWnJJcPDc974oo",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.mail }}",
+        "subject": "report",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "65dc4b53-383a-42a7-a33b-70b22b97fc5d",
+      "name": "Send a message",
+      "webhookId": "4620619c-5e9f-4c50-bbb9-9184ca31d19b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N25ds8ntRQpXQrZI",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5d8b2166-179b-4efb-a260-e73a44b573c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "52a40226825205750486d197983a93b1eb70301ddc817579d8dc6f5b95be23b3"
+  },
+  "id": "CupcLSXC0ddJrSv4",
+  "tags": []
+}
